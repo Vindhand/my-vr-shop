@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title>My First VR Shop</title>
+    <title>VR Shop - Quest 3 Ready</title>
     <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
   </head>
   <body>
@@ -10,17 +10,17 @@
       <a-sky color="#111"></a-sky>
       <a-plane position="0 0 0" rotation="-90 0 0" width="20" height="20" color="#222"></a-plane>
 
-      <a-box position="0 0.4 -3" width="3" height="0.8" depth="1" color="#444"></a-box>
+      <a-box id="table" position="0 0.4 -2" width="3" height="0.8" depth="1.5" color="#444"></a-box>
 
       <a-box id="product-1" 
              class="clickable" 
-             position="0 1 -3" 
-             scale="0.4 0.4 0.4"
+             position="0 0.9 -2" 
+             scale="0.3 0.3 0.3"
              color="#00D2FF" 
              drag-move
-             animation__hover="property: material.emissive; from: #000; to: #333; startEvents: mouseenter; dur: 200"
-             animation__leave="property: material.emissive; to: #000; startEvents: mouseleave; dur: 200">
-        <a-text value="VR Goggles\n$199" position="0 1 0" align="center" color="white" width="4"></a-text>
+             animation__hover="property: scale; to: 0.35 0.35 0.35; startEvents: mouseenter; dur: 200"
+             animation__leave="property: scale; to: 0.3 0.3 0.3; startEvents: mouseleave; dur: 200">
+        <a-text value="VR ITEM 01" position="0 1 0" align="center" color="white" width="5"></a-text>
       </a-box>
 
       <a-entity id="rig">
@@ -33,27 +33,36 @@
     </a-scene>
 
     <script>
-      // The drag script that works with both Mouse and Quest Lasers
       AFRAME.registerComponent('drag-move', {
         init: function () {
           this.dragging = false;
           const el = this.el;
 
+          // Start dragging when trigger/mouse is pressed
           el.addEventListener('mousedown', () => { this.dragging = true; });
           window.addEventListener('mouseup', () => { this.dragging = false; });
 
           el.sceneEl.addEventListener('mousemove', (evt) => {
             if (!this.dragging) return;
 
-            // This grabs whichever raycaster is currently "hitting" the object
-            // (either the mouse or the Quest laser)
-            const raycaster = el.getAttribute('raycaster') || el.sceneEl.components.raycaster.raycaster;
+            // Find the active raycaster (Mouse on PC or Laser on Quest)
+            let raycaster;
+            const laser = document.querySelector('[laser-controls]');
+            
+            // If we are in VR, use the laser's ray. If not, use the scene's mouse ray.
+            if (el.sceneEl.is('vr-mode')) {
+              raycaster = laser.components.raycaster.raycaster;
+            } else {
+              raycaster = el.sceneEl.components.raycaster.raycaster;
+            }
             
             if (raycaster) {
-              const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1); // Height is set to 1
+              // Create an invisible plane at the table's height (y=0.8)
+              const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.8);
               const intersection = new THREE.Vector3();
               
               if (raycaster.ray.intersectPlane(plane, intersection)) {
+                // Move the object to follow the pointer on the table surface
                 el.object3D.position.x = intersection.x;
                 el.object3D.position.z = intersection.z;
               }
