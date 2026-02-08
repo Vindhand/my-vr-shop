@@ -1,48 +1,58 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title>VR Shop - Hybrid Controls</title>
+    <title>My First VR Shop</title>
     <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
   </head>
   <body>
     <a-scene cursor="rayOrigin: mouse" raycaster="objects: .clickable">
       
-      <a-sky color="#222"></a-sky>
-      <a-plane position="0 0 -4" rotation="-90 0 0" width="20" height="20" color="#333"></a-plane>
+      <a-sky color="#111"></a-sky>
+      <a-plane position="0 0 0" rotation="-90 0 0" width="20" height="20" color="#222"></a-plane>
 
-      <a-box id="productA" 
+      <a-box position="0 0.4 -3" width="3" height="0.8" depth="1" color="#444"></a-box>
+
+      <a-box id="product-1" 
              class="clickable" 
-             position="0 0.5 -3" 
-             color="#4CC3D9" 
-             drag-move>
-        <a-text value="Desktop: Click & Drag\nVR: Look & Hold" position="0 1 0" align="center" color="white"></a-text>
+             position="0 1 -3" 
+             scale="0.4 0.4 0.4"
+             color="#00D2FF" 
+             drag-move
+             animation__hover="property: material.emissive; from: #000; to: #333; startEvents: mouseenter; dur: 200"
+             animation__leave="property: material.emissive; to: #000; startEvents: mouseleave; dur: 200">
+        <a-text value="VR Goggles\n$199" position="0 1 0" align="center" color="white" width="4"></a-text>
       </a-box>
 
-      <a-entity camera look-controls position="0 1.6 0">
-        <a-cursor id="vr-cursor" color="yellow" material="transparent: true; opacity: 0.5"></a-cursor>
+      <a-entity id="rig">
+        <a-entity camera look-controls position="0 1.6 0"></a-entity>
+        
+        <a-entity laser-controls="hand: right" raycaster="objects: .clickable; far: 10"></a-entity>
+        <a-entity oculus-touch-controls="hand: left"></a-entity>
       </a-entity>
+
     </a-scene>
 
     <script>
+      // The drag script that works with both Mouse and Quest Lasers
       AFRAME.registerComponent('drag-move', {
         init: function () {
           this.dragging = false;
           const el = this.el;
 
-          // Start dragging on mousedown (works for both mouse and VR trigger)
           el.addEventListener('mousedown', () => { this.dragging = true; });
           window.addEventListener('mouseup', () => { this.dragging = false; });
 
           el.sceneEl.addEventListener('mousemove', (evt) => {
             if (!this.dragging) return;
 
-            // We use the scene's raycaster to find where the "pointer" hits the floor
-            const raycaster = el.sceneEl.components.raycaster.raycaster;
+            // This grabs whichever raycaster is currently "hitting" the object
+            // (either the mouse or the Quest laser)
+            const raycaster = el.getAttribute('raycaster') || el.sceneEl.components.raycaster.raycaster;
+            
             if (raycaster) {
-              const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+              const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1); // Height is set to 1
               const intersection = new THREE.Vector3();
               
-              // This math finds the point on the ground (y=0)
               if (raycaster.ray.intersectPlane(plane, intersection)) {
                 el.object3D.position.x = intersection.x;
                 el.object3D.position.z = intersection.z;
